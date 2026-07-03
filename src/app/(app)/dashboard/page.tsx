@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { getSession } from "@/lib/auth"
 import { PrismaClient } from "@prisma/client"
 import { DashboardGrid } from "@/components/dashboard/dashboard-grid"
