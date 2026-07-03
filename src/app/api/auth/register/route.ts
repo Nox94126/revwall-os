@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { NextResponse } from 'next/server'
 import { PrismaClient } from '@prisma/client'
 import * as bcrypt from 'bcrypt'
@@ -48,3 +50,4 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }
 }
+

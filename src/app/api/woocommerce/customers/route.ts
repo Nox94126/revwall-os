@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { NextResponse } from "next/server"
 import { fetchWooCommerce } from "@/lib/woocommerce"
 
@@ -35,3 +37,4 @@ export async function GET() {
     )
   }
 }
+
