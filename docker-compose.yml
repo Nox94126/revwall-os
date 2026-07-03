@@ -1,0 +1,17 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: revwall-db
+    restart: always
+    environment:
+      POSTGRES_USER: revwall
+      POSTGRES_PASSWORD: revwallpassword
+      POSTGRES_DB: revwallos
+    ports:
+      - "5432:5432"
+    volumes:
+      - revwall_pgdata:/var/lib/postgresql/data
+
+volumes:
+  revwall_pgdata:
