@@ -1,95 +1,53 @@
-export const dynamic = "force-dynamic";
+"use client"
 
-import { getSession } from "@/lib/auth"
-import { PrismaClient } from "@prisma/client"
 import { DashboardGrid } from "@/components/dashboard/dashboard-grid"
-import { redirect } from "next/navigation"
+import { useDashboardWidgets, useHabits, useTasks, useTrading, useFinance, useNotes, useStudy, useAnalytics, useProjects, useDashboards } from "@/lib/storage-hooks"
 
-const prisma = new PrismaClient()
+export default function DashboardPage() {
+  const { dashboards, activeDashboard, setActiveDashboard, createDashboard, renameDashboard, deleteDashboard } = useDashboards()
+  const { widgets, reorder, resize, hide, show, pin, reset, addWidget } = useDashboardWidgets(activeDashboard?.id)
+  const { habits } = useHabits()
+  const { tasks } = useTasks()
+  const { accounts: tradingAccounts, trades } = useTrading()
+  const { transactions } = useFinance()
+  const { notes } = useNotes()
+  const { projects } = useProjects()
+  const { subjects, sessions: studySessions } = useStudy()
+  const { lifeScore } = useAnalytics()
 
-export default async function DashboardPage() {
-  const session = await getSession()
-  if (!session) redirect('/login')
+  const accountBalance = tradingAccounts[0]?.balance || 0
 
-  const todayStr = new Date().toISOString().split('T')[0]
-  const thirtyDaysAgo = new Date()
-  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
-
-  const user = await prisma.user.findUnique({
-    where: { id: session.userId },
-    include: {
-      dashboards: {
-        where: { isDefault: true },
-        include: {
-          widgets: {
-            orderBy: [{ y: 'asc' }, { x: 'asc' }]
-          }
-        }
-      },
-      habits: { 
-        include: { 
-          logs: {
-            where: { date: { gte: thirtyDaysAgo } }
-          } 
-        } 
-      },
-      tasks: { 
-        where: { 
-          status: 'TODO',
-          OR: [
-            { dueDate: { lte: new Date(todayStr + "T23:59:59.999Z") } },
-            { dueDate: null }
-          ]
-        },
-        take: 50
-      },
-      trades: { 
-        where: { date: { gte: thirtyDaysAgo } },
-        orderBy: { date: 'asc' } 
-      },
-      tradingAccounts: true,
-      transactions: { orderBy: { date: 'desc' }, take: 20 },
-      projects: true,
-      notes: { orderBy: { createdAt: 'desc' }, take: 5 },
-      subjects: true,
-      studySessions: true,
-    }
-  })
-
-  if (!user) redirect('/login')
-
-  const dashboard = user.dashboards[0]
-  if (!dashboard) {
-    return <div className="p-8 text-text-muted">No dashboard found. Please run `npm run prisma:seed`.</div>
+  const userData = {
+    habits,
+    tasks,
+    trades,
+    accountBalance,
+    transactions,
+    projects,
+    notes,
+    subjects,
+    studySessions,
+    lifeScore,
   }
 
   return (
     <div className="h-full w-full">
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-xl font-display font-semibold">LIFE COMMAND CENTER</h1>
-        <div className="flex gap-2">
-          <button className="text-xs border border-border px-3 py-1.5 rounded-md hover:bg-surface-highlight transition-colors flex items-center gap-2">
-            Manage Widgets
-          </button>
-          <button className="text-xs border border-border px-3 py-1.5 rounded-md hover:bg-surface-highlight transition-colors flex items-center gap-2">
-            Reset Layout
-          </button>
-        </div>
-      </div>
-      
-      <DashboardGrid 
-        initialWidgets={dashboard.widgets} 
-        userData={{
-          habits: user.habits,
-          tasks: user.tasks,
-          trades: user.trades,
-          accountBalance: user.tradingAccounts[0]?.balance || 0,
-          transactions: user.transactions,
-          projects: user.projects,
-          notes: user.notes,
-          subjects: user.subjects,
-          studySessions: user.studySessions
-        }} 
+      <DashboardGrid
+        initialWidgets={widgets}
+        userData={userData}
+        dashboards={dashboards}
+        activeDashboard={activeDashboard}
+        onSelectDashboard={setActiveDashboard}
+        onCreateDashboard={createDashboard}
+        onRenameDashboard={renameDashboard}
+        onDeleteDashboard={deleteDashboard}
+        onReorder={reorder}
+        onResize={resize}
+        onHide={hide}
+        onShow={show}
+        onPin={pin}
+        onReset={reset}
+        onAddWidget={addWidget}
       />
     </div>
   )
