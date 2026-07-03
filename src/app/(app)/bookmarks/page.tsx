@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useMemo } from "react"
+import Image from "next/image"
 import { useBookmarks } from "@/lib/storage-hooks"
 import { Plus, X, Search, Bookmark, ExternalLink, Trash2, Tag, Grid3x3, List, Star } from "lucide-react"
 import type { Bookmark as BookmarkType } from "@/lib/local-storage"
@@ -139,7 +140,8 @@ export default function BookmarksPage() {
               <a href={b.url} target="_blank" rel="noopener noreferrer" className="block p-4">
                 <div className="flex items-start gap-3 mb-2">
                   {b.url && (
-                    <img src={getFavicon(b.url)} alt="" className="w-6 h-6 rounded shrink-0 mt-0.5"
+                    <Image src={getFavicon(b.url)} alt="" width={24} height={24} unoptimized
+                      className="w-6 h-6 rounded shrink-0 mt-0.5"
                       onError={e => { (e.target as HTMLImageElement).style.display = "none" }} />
                   )}
                   <div className="flex-1 min-w-0">
@@ -173,7 +175,8 @@ export default function BookmarksPage() {
           {filtered.map(b => (
             <div key={b.id} className="flex items-center gap-4 p-4 hover:bg-surface-highlight/30 group transition-colors">
               {b.url && (
-                <img src={getFavicon(b.url)} alt="" className="w-5 h-5 rounded shrink-0"
+                <Image src={getFavicon(b.url)} alt="" width={20} height={20} unoptimized
+                  className="w-5 h-5 rounded shrink-0"
                   onError={e => { (e.target as HTMLImageElement).style.display = "none" }} />
               )}
               <div className="flex-1 min-w-0">

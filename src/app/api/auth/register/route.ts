@@ -1,11 +1,22 @@
 export const dynamic = "force-dynamic";
 
 import { NextResponse } from 'next/server'
-import { PrismaClient } from '@prisma/client'
-import * as bcrypt from 'bcrypt'
 import { encrypt } from '@/lib/auth'
 
-const prisma = new PrismaClient()
+let prisma: import('@prisma/client').PrismaClient | null = null
+
+async function tryGetPrisma() {
+  if (prisma) return prisma
+  try {
+    const { PrismaClient } = await import('@prisma/client')
+    const client = new PrismaClient()
+    await client.$connect()
+    prisma = client
+    return client
+  } catch {
+    return null
+  }
+}
 
 export async function POST(request: Request) {
   try {
@@ -15,26 +26,41 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
     }
 
-    const existingUser = await prisma.user.findUnique({ where: { email } })
-    
+    const db = await tryGetPrisma()
+    if (!db) {
+      return NextResponse.json(
+        {
+          error: 'Registration requires a database connection. Use login in local mode, or configure DATABASE_URL.',
+          mode: 'local',
+        },
+        { status: 503 }
+      )
+    }
+
+    const { default: bcrypt } = await import('bcrypt')
+    const existingUser = await db.user.findUnique({ where: { email } })
+
     if (existingUser) {
       return NextResponse.json({ error: 'User already exists' }, { status: 409 })
     }
 
     const hashedPassword = await bcrypt.hash(password, 10)
-    
-    const user = await prisma.user.create({
+
+    const user = await db.user.create({
       data: {
         email,
         name,
         password: hashedPassword,
-        settings: { create: { theme: 'dark' } }
-      }
+        settings: { create: { theme: 'dark' } },
+      },
     })
 
-    const session = await encrypt({ userId: user.id, email: user.email })
-    
-    const response = NextResponse.json({ success: true, user: { id: user.id, name: user.name, email: user.email } })
+    const session = await encrypt({ userId: user.id, email: user.email, name: user.name })
+
+    const response = NextResponse.json({
+      success: true,
+      user: { id: user.id, name: user.name, email: user.email },
+    })
     response.cookies.set({
       name: 'session',
       value: session,
@@ -42,12 +68,12 @@ export async function POST(request: Request) {
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
       path: '/',
-      maxAge: 60 * 60 * 24 // 24 hours
+      maxAge: 60 * 60 * 24 * 7,
     })
 
     return response
   } catch (error) {
+    console.error('[RevWall] Register error:', error)
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }
 }
-
