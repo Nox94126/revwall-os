@@ -3,7 +3,7 @@
 import { useEffect, useState, useRef } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Bell, Plus, Zap, CheckSquare, BookOpen, Target, LineChart, DollarSign, Activity, Calendar, Command, TrendingUp, Brain } from "lucide-react"
+import { Bell, Plus, Zap, CheckSquare, BookOpen, Target, LineChart, DollarSign, Activity, Calendar, Command, TrendingUp, Menu } from "lucide-react"
 import { useNotifications } from "@/lib/storage-hooks"
 import { getProfile } from "@/lib/local-storage"
 import { CommandPalette, useCommandPalette } from "@/components/ui/command-palette"
@@ -38,7 +38,7 @@ const MOTIVATIONAL_QUOTES = [
   "Act as if. Then it becomes real.",
 ]
 
-export function Topbar({ user }: { user: any }) {
+export function Topbar({ user, onMenuClick }: { user: any; onMenuClick?: () => void }) {
   const router = useRouter()
   const [time, setTime] = useState<Date | null>(null)
   const { open: cmdOpen, setOpen: setCmdOpen } = useCommandPalette()
@@ -112,13 +112,23 @@ export function Topbar({ user }: { user: any }) {
 
   return (
     <>
-      <header className="flex h-20 shrink-0 items-center justify-between border-b border-border bg-background/80 backdrop-blur-md px-6 lg:px-8 z-30 relative">
-        {/* Left: Greeting */}
-        <div className="flex flex-col min-w-0">
+      <header className="flex h-16 lg:h-20 shrink-0 items-center justify-between border-b border-border bg-background/80 backdrop-blur-md px-4 sm:px-6 lg:px-8 z-30 relative gap-3">
+        {/* Left: Mobile menu + Greeting */}
+        <div className="flex items-center gap-3 min-w-0 flex-1">
+          <button
+            type="button"
+            onClick={onMenuClick}
+            aria-label="Open navigation menu"
+            className="lg:hidden flex h-9 w-9 items-center justify-center rounded-lg bg-surface-highlight border border-border text-text-muted hover:text-gold transition-colors shrink-0"
+          >
+            <Menu className="h-4 w-4" />
+          </button>
+          <div className="flex flex-col min-w-0">
           <h2 className="font-display text-lg lg:text-xl font-semibold text-text-main truncate">
             {greeting} <span>{emoji}</span>
           </h2>
-          <p className="text-xs text-text-muted truncate">"{quote}"</p>
+          <p className="text-xs text-text-muted truncate hidden sm:block">"{quote}"</p>
+          </div>
         </div>
 
         {/* Right: Actions */}

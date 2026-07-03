@@ -87,7 +87,7 @@ const powerNav: NavGroup = {
   ],
 }
 
-export function Sidebar() {
+export function Sidebar({ mobileOpen = false, onMobileClose }: { mobileOpen?: boolean; onMobileClose?: () => void }) {
   const pathname = usePathname()
   const [collapsed, setCollapsed] = useState(false)
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({})
@@ -120,6 +120,7 @@ export function Sidebar() {
       <Link
         href={item.href}
         title={collapsed ? item.name : undefined}
+        onClick={() => onMobileClose?.()}
         className={cn(
           "nav-item group relative",
           isActive ? "nav-item-active" : "nav-item-inactive",
@@ -190,7 +191,9 @@ export function Sidebar() {
     <div
       className={cn(
         "flex h-screen flex-col bg-background-secondary border-r border-border transition-all duration-300 ease-out shrink-0",
-        collapsed ? "w-16" : "w-64"
+        collapsed ? "w-16 max-lg:w-64" : "w-64",
+        "max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 max-lg:shadow-2xl",
+        mobileOpen ? "max-lg:translate-x-0" : "max-lg:-translate-x-full"
       )}
     >
       {/* Logo Area */}
@@ -253,6 +256,7 @@ export function Sidebar() {
       <div className="border-t border-border p-3 space-y-0.5">
         <Link
           href="/settings"
+          onClick={() => onMobileClose?.()}
           title={collapsed ? "Settings" : undefined}
           className={cn(
             "nav-item group",

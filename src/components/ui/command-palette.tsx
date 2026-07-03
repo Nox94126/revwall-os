@@ -8,7 +8,7 @@ import {
   Home, CheckSquare, BarChart3, BookOpen, Activity,
   Target, Calendar, DollarSign, TrendingUp, Settings,
   Brain, Building2, FileText, Bookmark, Plus, Zap,
-  Hash, LogOut, Sun, Moon, Bell, User, Timer
+  Hash, LogOut, Sun, Moon, Bell, User, Timer, NotebookPen
 } from "lucide-react"
 
 // ===================== COMMAND TYPES =====================
@@ -72,9 +72,12 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
       id: "new-task", label: "Create New Task", icon: Plus, category: "Create", shortcut: "T",
       action: () => { router.push("/tasks?new=1"); onClose() }, keywords: ["add task", "todo"]
     },
-    {
-      id: "new-note", label: "Create New Note", icon: Plus, category: "Create", shortcut: "N",
+    { id: "new-note", label: "Create New Note", icon: Plus, category: "Create", shortcut: "N",
       action: () => { router.push("/notes?new=1"); onClose() }, keywords: ["add note"]
+    },
+    {
+      id: "new-journal", label: "Write Journal Entry", icon: NotebookPen, category: "Create",
+      action: () => { router.push("/notes?tab=journal&new=1"); onClose() }
     },
     {
       id: "new-goal", label: "Create New Goal", icon: Plus, category: "Create", shortcut: "G",
@@ -163,8 +166,9 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
   if (!open) return null
 
   const TYPE_ICONS: Record<string, any> = {
-    Task: CheckSquare, Note: FileText, Goal: Target,
-    Project: Hash, Bookmark: Bookmark, Knowledge: Brain,
+    Task: CheckSquare, Note: FileText, Goal: Target, Journal: NotebookPen,
+    Project: Hash, Bookmark: Bookmark, Knowledge: Brain, Habit: Activity,
+    Trade: TrendingUp, Event: Calendar, Subject: BookOpen,
   }
 
   return (

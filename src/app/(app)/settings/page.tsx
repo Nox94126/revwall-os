@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
 import { useSettings, useProfile, useWorkspaces } from "@/lib/storage-hooks"
 import { exportData, importData, clearAllData } from "@/lib/local-storage"
 import {
@@ -38,6 +39,7 @@ const SECTIONS = [
   { id: "profile", label: "Profile", icon: User },
   { id: "appearance", label: "Appearance", icon: Palette },
   { id: "workspaces", label: "Workspaces", icon: Layers },
+  { id: "dashboard", label: "Dashboard Builder", icon: LayoutDashboard },
   { id: "notifications", label: "Notifications", icon: Bell },
   { id: "regional", label: "Regional", icon: Globe },
   { id: "keyboard", label: "Keyboard Shortcuts", icon: Keyboard },
@@ -311,6 +313,34 @@ export default function SettingsPage() {
                 >
                   <Plus className="h-4 w-4" /> Add
                 </button>
+              </div>
+            </div>
+          )}
+
+          {/* === DASHBOARD BUILDER === */}
+          {activeSection === "dashboard" && (
+            <div className="space-y-5">
+              <div className="glass-card rounded-2xl p-6">
+                {sectionTitle("Dashboard Builder", "Customize widgets, layouts, and multiple dashboards")}
+                <p className="text-sm text-text-muted mb-5">
+                  Build unlimited dashboards with drag-and-drop widgets. Resize, pin, hide, and add widgets from the library — all stored locally in your browser.
+                </p>
+                <Link href="/dashboard" className="btn-gold inline-flex items-center gap-2 px-5 py-2.5 text-sm">
+                  <LayoutDashboard className="h-4 w-4" /> Open Dashboard Builder
+                </Link>
+              </div>
+              <div className="glass-card rounded-2xl p-6">
+                <h3 className="text-sm font-semibold text-text-main mb-3">Available Widgets</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                  {[
+                    "Life Gauges", "Focus Timer", "Habit Tracker", "Today's Overview",
+                    "Trading Overview", "Finance Overview", "Top Priorities", "Schedule",
+                    "Quick Actions", "Calendar", "Recent Notes", "Study Progress",
+                    "Quote of the Day", "Recent Trades", "System Status", "Projects Overview",
+                  ].map(w => (
+                    <div key={w} className="px-3 py-2 rounded-lg bg-surface-highlight/50 border border-border text-text-muted">{w}</div>
+                  ))}
+                </div>
               </div>
             </div>
           )}

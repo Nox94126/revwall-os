@@ -52,6 +52,7 @@ import {
   type Subject,
   type StudySession,
   type Exam,
+  type Chapter,
   type CalendarEvent,
   type KnowledgeItem,
   type AutomationRule,
@@ -218,12 +219,17 @@ export function useHabits() {
     refresh()
   }, [refresh])
 
+  const update = useCallback((id: string, updates: Partial<Habit>) => {
+    Habits.update(id, updates)
+    refresh()
+  }, [refresh])
+
   const toggleLog = useCallback((habitId: string, date: string, completed: boolean) => {
     Habits.toggleLog(habitId, date, completed)
     refresh()
   }, [refresh])
 
-  return { habits, create, remove, toggleLog, refresh }
+  return { habits, create, update, remove, toggleLog, refresh }
 }
 
 // ==================== TRADING ====================
@@ -418,7 +424,30 @@ export function useStudy() {
     refresh()
   }, [refresh])
 
-  return { subjects, sessions, exams, createSubject, createSession, createExam, updateChapter, refresh }
+  const updateSubject = useCallback((id: string, updates: Partial<Subject>) => {
+    Study.updateSubject(id, updates)
+    refresh()
+  }, [refresh])
+
+  const deleteSubject = useCallback((id: string) => {
+    Study.deleteSubject(id)
+    refresh()
+  }, [refresh])
+
+  const createChapter = useCallback((item: Omit<Chapter, "id" | "createdAt" | "updatedAt">) => {
+    Study.createChapter(item)
+    refresh()
+  }, [refresh])
+
+  const deleteExam = useCallback((id: string) => {
+    Study.deleteExam(id)
+    refresh()
+  }, [refresh])
+
+  return {
+    subjects, sessions, exams, createSubject, createSession, createExam,
+    updateChapter, updateSubject, deleteSubject, createChapter, deleteExam, refresh,
+  }
 }
 
 // ==================== CALENDAR ====================
@@ -728,31 +757,45 @@ export function useGlobalSearch() {
     const q = query.toLowerCase()
     const results: Array<{ type: string; title: string; subtitle?: string; href: string; id: string }> = []
 
-    Tasks.all().filter(t => t.title.toLowerCase().includes(q)).slice(0, 3).forEach(t => {
-      results.push({ type: "Task", title: t.title, subtitle: t.status, href: "/tasks", id: t.id })
+    const add = (type: string, title: string, href: string, id: string, subtitle?: string) => {
+      if (results.length < 12) results.push({ type, title, subtitle, href, id })
+    }
+
+    Tasks.all().filter(t => t.title.toLowerCase().includes(q)).slice(0, 2).forEach(t => {
+      add("Task", t.title, "/tasks", t.id, t.status)
+    })
+    Projects.all().filter(p => p.name.toLowerCase().includes(q)).slice(0, 2).forEach(p => {
+      add("Project", p.name, "/projects", p.id, p.status)
+    })
+    Notes.all().filter(n => n.title.toLowerCase().includes(q) || n.content.toLowerCase().includes(q)).slice(0, 2).forEach(n => {
+      add("Note", n.title, "/notes", n.id)
+    })
+    Journal.all().filter(j => j.content.toLowerCase().includes(q)).slice(0, 2).forEach(j => {
+      add("Journal", j.content.slice(0, 60), "/notes?tab=journal", j.id, j.date.split("T")[0])
+    })
+    Bookmarks.all().filter(b => b.title.toLowerCase().includes(q) || b.url.toLowerCase().includes(q)).slice(0, 2).forEach(b => {
+      add("Bookmark", b.title, "/bookmarks", b.id, b.url)
+    })
+    Goals.all().filter(g => g.title.toLowerCase().includes(q)).slice(0, 2).forEach(g => {
+      add("Goal", g.title, "/goals", g.id)
+    })
+    Habits.all().filter(h => h.name.toLowerCase().includes(q)).slice(0, 2).forEach(h => {
+      add("Habit", h.name, "/habits", h.id)
+    })
+    Trading.allTrades().filter(t => t.pair.toLowerCase().includes(q)).slice(0, 2).forEach(t => {
+      add("Trade", t.pair, "/trading", t.id, t.direction)
+    })
+    Knowledge.all().filter(k => k.title.toLowerCase().includes(q) || k.content.toLowerCase().includes(q)).slice(0, 2).forEach(k => {
+      add("Knowledge", k.title, "/knowledge", k.id)
+    })
+    Calendar.all().filter(e => e.title.toLowerCase().includes(q)).slice(0, 2).forEach(e => {
+      add("Event", e.title, "/calendar", e.id)
+    })
+    Study.allSubjects().filter(s => s.name.toLowerCase().includes(q)).slice(0, 2).forEach(s => {
+      add("Subject", s.name, "/study", s.id)
     })
 
-    Projects.all().filter(p => p.name.toLowerCase().includes(q)).slice(0, 3).forEach(p => {
-      results.push({ type: "Project", title: p.name, subtitle: p.status, href: "/projects", id: p.id })
-    })
-
-    Notes.all().filter(n => n.title.toLowerCase().includes(q) || n.content.toLowerCase().includes(q)).slice(0, 3).forEach(n => {
-      results.push({ type: "Note", title: n.title, href: "/notes", id: n.id })
-    })
-
-    Bookmarks.all().filter(b => b.title.toLowerCase().includes(q)).slice(0, 3).forEach(b => {
-      results.push({ type: "Bookmark", title: b.title, subtitle: b.url, href: "/bookmarks", id: b.id })
-    })
-
-    Goals.all().filter(g => g.title.toLowerCase().includes(q)).slice(0, 3).forEach(g => {
-      results.push({ type: "Goal", title: g.title, href: "/goals", id: g.id })
-    })
-
-    Knowledge.all().filter(k => k.title.toLowerCase().includes(q)).slice(0, 3).forEach(k => {
-      results.push({ type: "Knowledge", title: k.title, href: "/knowledge", id: k.id })
-    })
-
-    return results.slice(0, 10)
+    return results.slice(0, 12)
   }, [])
 
   return { search }
